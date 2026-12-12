@@ -1,0 +1,76 @@
+### Canary: rollback con abort y undo
+# [02:23:51] abort: todo el tráfico vuelve a la versión estable (v2)
+
+PS> .\scripts\argo.ps1 abort app-canary
+rollout 'app-canary' aborted
+
+PS> .\scripts\argo.ps1 get rollout app-canary --no-color
+Name:            app-canary
+Namespace:       taller-argo
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 3
+Strategy:        Canary
+  Step:          0/8
+  SetWeight:     0
+  ActualWeight:  0
+Images:          taller-argo-rollouts:v2 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       0
+  Ready:         5
+  Available:     5
+
+NAME                                   KIND        STATUS        AGE    INFO
+⟳ app-canary                           Rollout     ✖ Degraded    4m24s
+├──# revision:3
+│  └──⧉ app-canary-66d9b54457          ReplicaSet  • ScaledDown  39s    canary
+├──# revision:2
+│  └──⧉ app-canary-f64c5d748           ReplicaSet  ✔ Healthy     4m3s   stable
+│     ├──□ app-canary-f64c5d748-x487f  Pod         ✔ Running     4m2s   ready:1/1
+│     ├──□ app-canary-f64c5d748-vhxwt  Pod         ✔ Running     3m32s  ready:1/1
+│     ├──□ app-canary-f64c5d748-xt2kc  Pod         ✔ Running     86s    ready:1/1
+│     ├──□ app-canary-f64c5d748-jpxl8  Pod         ✔ Running     70s    ready:1/1
+│     └──□ app-canary-f64c5d748-tzbvt  Pod         ✔ Running     11s    ready:1/1
+└──# revision:1
+   └──⧉ app-canary-676c88c87f          ReplicaSet  • ScaledDown  4m24s
+
+PS> .\scripts\medir-trafico.ps1 -Url http://localhost:30180
+200 peticiones a http://localhost:30180
+  v2:  200 peticiones (100.0 %)   Pods que responden: 5   errores HTTP 500: 0
+
+# [02:24:14] undo: la especificación vuelve a v2 y el Rollout queda Healthy
+
+PS> .\scripts\argo.ps1 undo app-canary
+rollout 'app-canary' undo
+
+PS> .\scripts\argo.ps1 get rollout app-canary --no-color
+Name:            app-canary
+Namespace:       taller-argo
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          8/8
+  SetWeight:     100
+  ActualWeight:  100
+Images:          taller-argo-rollouts:v2 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                                   KIND        STATUS        AGE    INFO
+⟳ app-canary                           Rollout     ✔ Healthy     4m37s
+├──# revision:4
+│  └──⧉ app-canary-f64c5d748           ReplicaSet  ✔ Healthy     4m16s  stable
+│     ├──□ app-canary-f64c5d748-x487f  Pod         ✔ Running     4m15s  ready:1/1
+│     ├──□ app-canary-f64c5d748-vhxwt  Pod         ✔ Running     3m45s  ready:1/1
+│     ├──□ app-canary-f64c5d748-xt2kc  Pod         ✔ Running     99s    ready:1/1
+│     ├──□ app-canary-f64c5d748-jpxl8  Pod         ✔ Running     83s    ready:1/1
+│     └──□ app-canary-f64c5d748-tzbvt  Pod         ✔ Running     24s    ready:1/1
+├──# revision:3
+│  └──⧉ app-canary-66d9b54457          ReplicaSet  • ScaledDown  52s
+└──# revision:1
+   └──⧉ app-canary-676c88c87f          ReplicaSet  • ScaledDown  4m37s
+

@@ -1,0 +1,5 @@
+bin/
+*.log
+*.tar
+node_modules/
+Thumbs.db

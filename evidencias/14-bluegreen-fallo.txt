@@ -1,0 +1,13 @@
+### Blue-Green: v3 (con el fallo) llega a los usuarios
+PS> .\scripts\argo.ps1 set image app-bluegreen app=taller-argo-rollouts:v3
+rollout "app-bluegreen" image updated
+
+# [02:25:44] se promueve a propósito sin validar el preview, para simular el incidente
+
+PS> .\scripts\argo.ps1 promote app-bluegreen
+rollout 'app-bluegreen' promoted
+
+PS> .\scripts\medir-trafico.ps1 -Url http://localhost:30181
+200 peticiones a http://localhost:30181
+  v3:  200 peticiones (100.0 %)   Pods que responden: 2   errores HTTP 500: 97
+

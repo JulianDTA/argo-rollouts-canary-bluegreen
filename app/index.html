@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller Argo Rollouts · __VERSION__</title>
+<style>
+  :root { --color: __COLOR__; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: #f4f5f7; color: #1c2430; }
+  header { background: var(--color); color: #fff; padding: 28px 40px; }
+  header h1 { font-size: 40px; font-weight: 700; }
+  header p { margin-top: 4px; font-size: 17px; }
+  main { max-width: 1000px; margin: 28px auto; padding: 0 40px; }
+  h2 { font-size: 19px; margin-bottom: 12px; }
+  #resumen { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 18px; min-height: 52px; }
+  .dato b { display: block; font-size: 28px; }
+  .dato span { font-size: 15px; }
+  .muestra { display: inline-block; width: 12px; height: 12px; margin-right: 6px; }
+  #rejilla { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; }
+  .p { aspect-ratio: 1; color: #fff; font-size: 13px; display: grid; place-items: center; }
+  .v1 { background: #2563eb; } .v2 { background: #15803d; } .v3 { background: #b45309; }
+  .error { background: #fff; color: #b91c1c; border: 3px solid #b91c1c; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Versión __VERSION__</h1>
+  <p>Esta es la versión del Pod que ha servido la página</p>
+</header>
+<main>
+  <h2>Últimas <span id="total">0</span> peticiones a /api/version</h2>
+  <div id="resumen"></div>
+  <div id="rejilla"></div>
+</main>
+<script>
+  const MAX = 100, datos = [];
+  async function pedir() {
+    try {
+      const r = await fetch('/api/version', { cache: 'no-store' });
+      return await r.json();
+    } catch { return { version: '?', estado: 'error' }; }
+  }
+  function pintar() {
+    const pct = n => Math.round(100 * n / datos.length) + '%';
+    const versiones = [...new Set(datos.map(d => d.version))].sort();
+    const errores = datos.filter(d => d.estado === 'error').length;
+    document.getElementById('total').textContent = datos.length;
+    document.getElementById('resumen').innerHTML = versiones.map(v =>
+      `<div class="dato"><b>${pct(datos.filter(d => d.version === v).length)}</b>` +
+      `<span><i class="muestra ${v}"></i>${v}</span></div>`).join('') +
+      `<div class="dato"><b>${pct(errores)}</b><span><i class="muestra error"></i>errores HTTP 500</span></div>`;
+    document.getElementById('rejilla').innerHTML = datos.map(d =>
+      `<div class="p ${d.estado === 'error' ? 'error' : d.version}">${d.version}</div>`).join('');
+  }
+  async function bucle() {
+    const n = datos.length < MAX ? 10 : 2;          // carga inicial rápida, después goteo
+    datos.push(...await Promise.all(Array.from({ length: n }, pedir)));
+    datos.splice(0, datos.length - MAX);
+    pintar();
+    setTimeout(bucle, datos.length < MAX ? 50 : 500);
+  }
+  bucle();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+### Canary: promoción final, v2 pasa a ser la versión estable
+PS> .\scripts\argo.ps1 promote app-canary
+rollout 'app-canary' promoted
+
+PS> .\scripts\argo.ps1 get rollout app-canary --no-color
+Name:            app-canary
+Namespace:       taller-argo
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          8/8
+  SetWeight:     100
+  ActualWeight:  100
+Images:          taller-argo-rollouts:v2 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                                   KIND        STATUS        AGE    INFO
+⟳ app-canary                           Rollout     ✔ Healthy     3m27s
+├──# revision:2
+│  └──⧉ app-canary-f64c5d748           ReplicaSet  ✔ Healthy     3m6s   stable
+│     ├──□ app-canary-f64c5d748-x487f  Pod         ✔ Running     3m5s   ready:1/1
+│     ├──□ app-canary-f64c5d748-vhxwt  Pod         ✔ Running     2m35s  ready:1/1
+│     ├──□ app-canary-f64c5d748-xt2kc  Pod         ✔ Running     29s    ready:1/1
+│     ├──□ app-canary-f64c5d748-jpxl8  Pod         ✔ Running     13s    ready:1/1
+│     └──□ app-canary-f64c5d748-bj52f  Pod         ✔ Running     5s     ready:1/1
+└──# revision:1
+   └──⧉ app-canary-676c88c87f          ReplicaSet  • ScaledDown  3m27s
+
+PS> .\scripts\medir-trafico.ps1 -Url http://localhost:30180
+200 peticiones a http://localhost:30180
+  v2:  200 peticiones (100.0 %)   Pods que responden: 5   errores HTTP 500: 0
+

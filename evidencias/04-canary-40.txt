@@ -1,0 +1,41 @@
+### Canary: promoción manual al 40 % y pausa de 2 minutos
+PS> .\scripts\argo.ps1 promote app-canary
+rollout 'app-canary' promoted
+
+# [02:20:41] empieza la pausa de 2 min (validación manual)
+
+PS> .\scripts\argo.ps1 get rollout app-canary --no-color
+Name:            app-canary
+Namespace:       taller-argo
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          3/8
+  SetWeight:     40
+  ActualWeight:  40
+Images:          taller-argo-rollouts:v1 (stable)
+                 taller-argo-rollouts:v2 (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       2
+  Ready:         5
+  Available:     5
+
+NAME                                    KIND        STATUS     AGE  INFO
+⟳ app-canary                            Rollout     ॥ Paused   63s
+├──# revision:2
+│  └──⧉ app-canary-f64c5d748            ReplicaSet  ✔ Healthy  42s  canary
+│     ├──□ app-canary-f64c5d748-x487f   Pod         ✔ Running  41s  ready:1/1
+│     └──□ app-canary-f64c5d748-vhxwt   Pod         ✔ Running  11s  ready:1/1
+└──# revision:1
+   └──⧉ app-canary-676c88c87f           ReplicaSet  ✔ Healthy  63s  stable
+      ├──□ app-canary-676c88c87f-682r5  Pod         ✔ Running  62s  ready:1/1
+      ├──□ app-canary-676c88c87f-8pzd5  Pod         ✔ Running  62s  ready:1/1
+      └──□ app-canary-676c88c87f-gkjpm  Pod         ✔ Running  62s  ready:1/1
+
+PS> .\scripts\medir-trafico.ps1 -Url http://localhost:30180
+200 peticiones a http://localhost:30180
+  v1:  122 peticiones ( 61.0 %)   Pods que responden: 3   errores HTTP 500: 0
+  v2:   78 peticiones ( 39.0 %)   Pods que responden: 2   errores HTTP 500: 0
+

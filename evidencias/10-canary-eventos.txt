@@ -1,0 +1,38 @@
+### Canary: estado final y eventos
+PS> .\scripts\argo.ps1 list rollouts
+NAME        STRATEGY   STATUS        STEP  SET-WEIGHT  READY  DESIRED  UP-TO-DATE  AVAILABLE
+app-canary  Canary     Healthy       8/8   100         5/5    5        5           5
+
+PS> kubectl -n taller-argo get replicasets -o wide
+NAME                    DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES                    SELECTOR
+app-canary-66d9b54457   0         0         0       63s     app          taller-argo-rollouts:v3   app=app-canary,rollouts-pod-template-hash=66d9b54457
+app-canary-676c88c87f   0         0         0       4m48s   app          taller-argo-rollouts:v1   app=app-canary,rollouts-pod-template-hash=676c88c87f
+app-canary-f64c5d748    5         5         5       4m27s   app          taller-argo-rollouts:v2   app=app-canary,rollouts-pod-template-hash=f64c5d748
+
+PS> kubectl -n taller-argo get events --field-selector involvedObject.name=app-canary --sort-by=.lastTimestamp
+LAST SEEN   TYPE      REASON                   OBJECT               MESSAGE
+4m49s       Normal    RolloutAddedToInformer   rollout/app-canary   Rollout resource added to informer: taller-argo/app-canary
+4m49s       Normal    NewReplicaSetCreated     rollout/app-canary   Created ReplicaSet app-canary-676c88c87f (revision 1)
+4m49s       Normal    RolloutNotCompleted      rollout/app-canary   Rollout not completed, started update to revision 1 (676c88c87f)
+4m49s       Normal    ScalingReplicaSet        rollout/app-canary   Scaled up ReplicaSet app-canary-676c88c87f (revision 1) from 0 to 5
+4m49s       Normal    RolloutCompleted         rollout/app-canary   Rollout completed update to revision 1 (676c88c87f): Initial deploy
+4m49s       Normal    RolloutUpdated           rollout/app-canary   Rollout updated to revision 1
+4m28s       Normal    NewReplicaSetCreated     rollout/app-canary   Created ReplicaSet app-canary-f64c5d748 (revision 2)
+4m28s       Normal    RolloutUpdated           rollout/app-canary   Rollout updated to revision 2
+4m28s       Normal    RolloutNotCompleted      rollout/app-canary   Rollout not completed, started update to revision 2 (f64c5d748)
+4m27s       Normal    ScalingReplicaSet        rollout/app-canary   Scaled up ReplicaSet app-canary-f64c5d748 (revision 2) from 0 to 1
+4m21s       Normal    ScalingReplicaSet        rollout/app-canary   Scaled down ReplicaSet app-canary-676c88c87f (revision 1) from 5 to 4
+4m21s       Normal    RolloutStepCompleted     rollout/app-canary   Rollout step 1/8 completed (setWeight: 20)
+3m57s       Normal    RolloutStepCompleted     rollout/app-canary   Rollout step 2/8 completed (pause)
+3m57s       Normal    ScalingReplicaSet        rollout/app-canary   Scaled up ReplicaSet app-canary-f64c5d748 (revision 2) from 1 to 2
+3m51s       Normal    RolloutStepCompleted     rollout/app-canary   Rollout step 3/8 completed (setWeight: 40)
+3m51s       Normal    ScalingReplicaSet        rollout/app-canary   Scaled down ReplicaSet app-canary-676c88c87f (revision 1) from 4 to 3
+111s        Normal    RolloutResumed           rollout/app-canary   Rollout is resumed
+111s        Normal    RolloutStepCompleted     rollout/app-canary   Rollout step 4/8 completed (pause: 2m)
+111s        Normal    ScalingReplicaSet        rollout/app-canary   Scaled up ReplicaSet app-canary-f64c5d748 (revision 2) from 2 to 3
+109s        Normal    RolloutPaused            rollout/app-canary   Rollout is paused (CanaryPauseStep)
+109s        Normal    ScalingReplicaSet        rollout/app-canary   Scaled down ReplicaSet app-canary-676c88c87f (revision 1) from 3 to 2
+109s        Normal    RolloutStepCompleted     rollout/app-canary   Rollout step 5/8 completed (setWeight: 60)
+95s         Normal    RolloutStepCompleted     rollout/app-canary   Rollout step 6/8 completed (pause: 2m)
+36s         Warning   RolloutAborted           rollout/app-canary   Rollout aborted update to revision 3
+

@@ -1,0 +1,31 @@
+### Cluster, controlador de Argo Rollouts e imágenes v1, v2 y v3
+PS> kubectl get nodes
+NAME                       STATUS   ROLES           AGE   VERSION
+cluster-p2-control-plane   Ready    control-plane   34h   v1.37.0
+cluster-p2-worker          Ready    <none>          34h   v1.37.0
+cluster-p2-worker2         Ready    <none>          34h   v1.37.0
+
+PS> kubectl -n argo-rollouts get deployments,pods
+NAME                                      READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/argo-rollouts             1/1     1            1           130m
+deployment.apps/argo-rollouts-dashboard   1/1     1            1           126m
+
+NAME                                           READY   STATUS    RESTARTS   AGE
+pod/argo-rollouts-bcdd7f6c8-skmrq              1/1     Running   0          3m16s
+pod/argo-rollouts-dashboard-6c4689848c-sxcdg   1/1     Running   0          53m
+
+PS> .\scripts\argo.ps1 version
+kubectl-argo-rollouts: v1.11.0+4087e5c
+  BuildDate: 2026-12-09T11:41:35Z
+  GitCommit: 4087e5cf7861c002e65dbb9052658a0f9fde46a7
+  GitTreeState: clean
+  GoVersion: go1.26.12
+  Compiler: gc
+  Platform: linux/amd64
+
+PS> docker images taller-argo-rollouts
+IMAGE                     ID             DISK USAGE   CONTENT SIZE   EXTRA
+taller-argo-rollouts:v1   4d69e67716ae       20.6MB         5.76MB
+taller-argo-rollouts:v2   b60dbe1cc70a       20.6MB         5.76MB
+taller-argo-rollouts:v3   985af0fbd86c       20.6MB         5.76MB
+

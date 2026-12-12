@@ -1,0 +1,13 @@
+# Cluster local de 3 nodos. Los NodePort del taller quedan publicados en localhost.
+# (Con un cluster kind ya creado sin estos puertos: scripts/03-exponer-puertos.ps1)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: taller-argo
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - { containerPort: 30180, hostPort: 30180 }   # canary
+      - { containerPort: 30181, hostPort: 30181 }   # blue-green, activo
+      - { containerPort: 30182, hostPort: 30182 }   # blue-green, preview
+  - role: worker
+  - role: worker

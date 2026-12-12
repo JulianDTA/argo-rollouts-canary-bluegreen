@@ -1,0 +1,44 @@
+# Estrategia BLUE-GREEN: las dos versiones corren completas a la vez.
+# Los usuarios usan el Service activo (blue) y la versión nueva se valida en el
+# Service de preview (green). Promover = cambiar el selector del Service activo.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout                        # sustituye al Deployment
+metadata:
+  name: app-bluegreen
+  namespace: taller-argo
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: app-bluegreen
+  strategy:
+    blueGreen:
+      activeService: app-bluegreen-active
+      previewService: app-bluegreen-preview
+      autoPromotionEnabled: false    # promoción MANUAL: nunca cambia sola
+      scaleDownDelaySeconds: 600     # la versión anterior sigue viva 10 min para un rollback inmediato
+  template:
+    metadata:
+      labels:
+        app: app-bluegreen
+    spec:
+      containers:
+        - name: app
+          image: taller-argo-rollouts:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:            # el Service solo envía tráfico a Pods listos
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 3
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 10
+          resources:
+            requests: { cpu: 20m, memory: 24Mi }
+            limits:   { cpu: 200m, memory: 64Mi }

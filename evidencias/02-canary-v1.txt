@@ -1,0 +1,48 @@
+### Canary: despliegue inicial de v1 con un Rollout
+PS> kubectl apply -f k8s/00-namespace.yaml
+namespace/taller-argo created
+
+PS> kubectl apply -f k8s/canary/
+rollout.argoproj.io/app-canary created
+service/app-canary created
+
+PS> kubectl -n taller-argo get rollouts,deployments,replicasets,services
+NAME                             DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
+rollout.argoproj.io/app-canary   5         5         5            5           9s
+
+NAME                                    DESIRED   CURRENT   READY   AGE
+replicaset.apps/app-canary-676c88c87f   5         5         5       9s
+
+NAME                 TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/app-canary   NodePort   10.96.109.126   <none>        80:30180/TCP   9s
+
+PS> .\scripts\argo.ps1 get rollout app-canary --no-color
+Name:            app-canary
+Namespace:       taller-argo
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          8/8
+  SetWeight:     100
+  ActualWeight:  100
+Images:          taller-argo-rollouts:v1 (stable)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       5
+  Ready:         5
+  Available:     5
+
+NAME                                    KIND        STATUS     AGE  INFO
+⟳ app-canary                            Rollout     ✔ Healthy  10s
+└──# revision:1
+   └──⧉ app-canary-676c88c87f           ReplicaSet  ✔ Healthy  10s  stable
+      ├──□ app-canary-676c88c87f-682r5  Pod         ✔ Running  9s   ready:1/1
+      ├──□ app-canary-676c88c87f-8pzd5  Pod         ✔ Running  9s   ready:1/1
+      ├──□ app-canary-676c88c87f-gkjpm  Pod         ✔ Running  9s   ready:1/1
+      ├──□ app-canary-676c88c87f-h6dpz  Pod         ✔ Running  9s   ready:1/1
+      └──□ app-canary-676c88c87f-zbchl  Pod         ✔ Running  9s   ready:1/1
+
+PS> .\scripts\medir-trafico.ps1 -Url http://localhost:30180
+200 peticiones a http://localhost:30180
+  v1:  200 peticiones (100.0 %)   Pods que responden: 5   errores HTTP 500: 0
+

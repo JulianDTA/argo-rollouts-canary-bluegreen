@@ -1,0 +1,16 @@
+# Un único Service para las dos versiones: reparte entre todos los Pods listos,
+# estables y canary. La proporción de Pods es la proporción de tráfico.
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-canary
+  namespace: taller-argo
+spec:
+  type: NodePort
+  selector:
+    app: app-canary
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30180

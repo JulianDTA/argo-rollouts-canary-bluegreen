@@ -1,0 +1,33 @@
+### Blue-Green: promoción manual, el 100 % pasa a v2 de golpe
+PS> .\scripts\argo.ps1 promote app-bluegreen
+rollout 'app-bluegreen' promoted
+
+PS> .\scripts\argo.ps1 get rollout app-bluegreen --no-color
+Name:            app-bluegreen
+Namespace:       taller-argo
+Status:          ✔ Healthy
+Strategy:        BlueGreen
+Images:          taller-argo-rollouts:v1
+                 taller-argo-rollouts:v2 (stable, active)
+Replicas:
+  Desired:       2
+  Current:       4
+  Updated:       2
+  Ready:         2
+  Available:     2
+
+NAME                                       KIND        STATUS     AGE  INFO
+⟳ app-bluegreen                            Rollout     ✔ Healthy  56s
+├──# revision:2
+│  └──⧉ app-bluegreen-66fc98cff5           ReplicaSet  ✔ Healthy  49s  stable,active
+│     ├──□ app-bluegreen-66fc98cff5-g4njn  Pod         ✔ Running  49s  ready:1/1
+│     └──□ app-bluegreen-66fc98cff5-n7kqr  Pod         ✔ Running  49s  ready:1/1
+└──# revision:1
+   └──⧉ app-bluegreen-8459c5d5b            ReplicaSet  ✔ Healthy  55s  delay:9m54s
+      ├──□ app-bluegreen-8459c5d5b-8xt7p   Pod         ✔ Running  55s  ready:1/1
+      └──□ app-bluegreen-8459c5d5b-bbdhs   Pod         ✔ Running  55s  ready:1/1
+
+PS> .\scripts\medir-trafico.ps1 -Url http://localhost:30181
+200 peticiones a http://localhost:30181
+  v2:  200 peticiones (100.0 %)   Pods que responden: 2   errores HTTP 500: 0
+

@@ -1,0 +1,33 @@
+### Blue-Green: despliegue inicial de v1
+PS> kubectl apply -f k8s/00-namespace.yaml
+namespace/taller-argo unchanged
+
+PS> kubectl apply -f k8s/blue-green/
+rollout.argoproj.io/app-bluegreen created
+service/app-bluegreen-active created
+service/app-bluegreen-preview created
+
+PS> .\scripts\argo.ps1 get rollout app-bluegreen --no-color
+Name:            app-bluegreen
+Namespace:       taller-argo
+Status:          ✔ Healthy
+Strategy:        BlueGreen
+Images:          taller-argo-rollouts:v1 (stable, active)
+Replicas:
+  Desired:       2
+  Current:       2
+  Updated:       2
+  Ready:         2
+  Available:     2
+
+NAME                                      KIND        STATUS     AGE  INFO
+⟳ app-bluegreen                           Rollout     ✔ Healthy  5s
+└──# revision:1
+   └──⧉ app-bluegreen-8459c5d5b           ReplicaSet  ✔ Healthy  4s   stable,active
+      ├──□ app-bluegreen-8459c5d5b-8xt7p  Pod         ✔ Running  4s   ready:1/1
+      └──□ app-bluegreen-8459c5d5b-bbdhs  Pod         ✔ Running  4s   ready:1/1
+
+PS> .\scripts\medir-trafico.ps1 -Url http://localhost:30181
+200 peticiones a http://localhost:30181
+  v1:  200 peticiones (100.0 %)   Pods que responden: 2   errores HTTP 500: 0
+

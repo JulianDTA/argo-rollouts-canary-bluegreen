@@ -1,0 +1,48 @@
+### Blue-Green: v2 arranca en preview, los usuarios siguen en v1
+PS> .\scripts\argo.ps1 set image app-bluegreen app=taller-argo-rollouts:v2
+rollout "app-bluegreen" image updated
+
+PS> .\scripts\argo.ps1 get rollout app-bluegreen --no-color
+Name:            app-bluegreen
+Namespace:       taller-argo
+Status:          ॥ Paused
+Message:         BlueGreenPause
+Strategy:        BlueGreen
+Images:          taller-argo-rollouts:v1 (stable, active)
+                 taller-argo-rollouts:v2 (preview)
+Replicas:
+  Desired:       2
+  Current:       4
+  Updated:       2
+  Ready:         2
+  Available:     2
+
+NAME                                       KIND        STATUS     AGE  INFO
+⟳ app-bluegreen                            Rollout     ॥ Paused   17s
+├──# revision:2
+│  └──⧉ app-bluegreen-66fc98cff5           ReplicaSet  ✔ Healthy  10s  preview
+│     ├──□ app-bluegreen-66fc98cff5-g4njn  Pod         ✔ Running  10s  ready:1/1
+│     └──□ app-bluegreen-66fc98cff5-n7kqr  Pod         ✔ Running  10s  ready:1/1
+└──# revision:1
+   └──⧉ app-bluegreen-8459c5d5b            ReplicaSet  ✔ Healthy  16s  stable,active
+      ├──□ app-bluegreen-8459c5d5b-8xt7p   Pod         ✔ Running  16s  ready:1/1
+      └──□ app-bluegreen-8459c5d5b-bbdhs   Pod         ✔ Running  16s  ready:1/1
+
+PS> kubectl -n taller-argo get services -o wide
+NAME                    TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE    SELECTOR
+app-bluegreen-active    NodePort   10.96.83.0      <none>        80:30181/TCP   17s    app=app-bluegreen,rollouts-pod-template-hash=8459c5d5b
+app-bluegreen-preview   NodePort   10.96.245.138   <none>        80:30182/TCP   16s    app=app-bluegreen,rollouts-pod-template-hash=66fc98cff5
+app-canary              NodePort   10.96.109.126   <none>        80:30180/TCP   5m6s   app=app-canary
+
+# [02:24:45] usuarios (Service activo)
+
+PS> .\scripts\medir-trafico.ps1 -Url http://localhost:30181
+200 peticiones a http://localhost:30181
+  v1:  200 peticiones (100.0 %)   Pods que responden: 2   errores HTTP 500: 0
+
+# [02:24:46] validación (Service de preview)
+
+PS> .\scripts\medir-trafico.ps1 -Url http://localhost:30182
+200 peticiones a http://localhost:30182
+  v2:  200 peticiones (100.0 %)   Pods que responden: 2   errores HTTP 500: 0
+

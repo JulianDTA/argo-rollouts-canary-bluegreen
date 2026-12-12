@@ -1,0 +1,51 @@
+# Estrategia CANARY con incrementos del 20 %.
+# Con 5 réplicas cada Pod recibe 1/5 del tráfico, así que cada paso del 20 %
+# equivale exactamente a sustituir un Pod, sin necesidad de Ingress ni service mesh.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout                        # sustituye al Deployment
+metadata:
+  name: app-canary
+  namespace: taller-argo
+spec:
+  replicas: 5
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: app-canary
+  strategy:
+    canary:
+      maxSurge: 1                    # como mucho 1 Pod extra durante el cambio
+      maxUnavailable: 0              # nunca hay menos de 5 Pods atendiendo
+      steps:
+        - setWeight: 20
+        - pause: {}                  # sin duración: espera SIEMPRE una promoción manual
+        - setWeight: 40
+        - pause: { duration: 2m }    # ventana para validar; después avanza sola
+        - setWeight: 60
+        - pause: { duration: 2m }    # también se puede promover antes a mano
+        - setWeight: 80
+        - pause: {}                  # última validación manual antes del 100 %
+  template:
+    metadata:
+      labels:
+        app: app-canary
+    spec:
+      containers:
+        - name: app
+          image: taller-argo-rollouts:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:            # el Service solo envía tráfico a Pods listos
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 3
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 10
+          resources:
+            requests: { cpu: 20m, memory: 24Mi }
+            limits:   { cpu: 200m, memory: 64Mi }

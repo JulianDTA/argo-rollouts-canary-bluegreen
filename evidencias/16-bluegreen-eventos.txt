@@ -1,0 +1,42 @@
+### Blue-Green: estado final y eventos
+PS> .\scripts\argo.ps1 list rollouts
+NAME           STRATEGY   STATUS        STEP  SET-WEIGHT  READY  DESIRED  UP-TO-DATE  AVAILABLE
+app-bluegreen  BlueGreen  Healthy       -     -           2/6    2        2           2
+app-canary     Canary     Healthy       8/8   100         5/5    5        5           5
+
+PS> kubectl -n taller-argo get replicasets -o wide
+NAME                       DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES                    SELECTOR
+app-bluegreen-594d4876d6   2         2         2       50s     app          taller-argo-rollouts:v3   app=app-bluegreen,rollouts-pod-template-hash=594d4876d6
+app-bluegreen-66fc98cff5   2         2         2       111s    app          taller-argo-rollouts:v2   app=app-bluegreen,rollouts-pod-template-hash=66fc98cff5
+app-bluegreen-8459c5d5b    2         2         2       117s    app          taller-argo-rollouts:v1   app=app-bluegreen,rollouts-pod-template-hash=8459c5d5b
+app-canary-66d9b54457      0         0         0       3m2s    app          taller-argo-rollouts:v3   app=app-canary,rollouts-pod-template-hash=66d9b54457
+app-canary-676c88c87f      0         0         0       6m47s   app          taller-argo-rollouts:v1   app=app-canary,rollouts-pod-template-hash=676c88c87f
+app-canary-f64c5d748       5         5         5       6m26s   app          taller-argo-rollouts:v2   app=app-canary,rollouts-pod-template-hash=f64c5d748
+
+PS> kubectl -n taller-argo get events --field-selector involvedObject.name=app-bluegreen --sort-by=.lastTimestamp
+LAST SEEN   TYPE     REASON                   OBJECT                  MESSAGE
+119s        Normal   RolloutAddedToInformer   rollout/app-bluegreen   Rollout resource added to informer: taller-argo/app-bluegreen
+118s        Normal   RolloutUpdated           rollout/app-bluegreen   Rollout updated to revision 1
+118s        Normal   NewReplicaSetCreated     rollout/app-bluegreen   Created ReplicaSet app-bluegreen-8459c5d5b (revision 1)
+118s        Normal   SwitchService            rollout/app-bluegreen   Switched selector for service 'app-bluegreen-preview' from '' to '8459c5d5b'
+118s        Normal   ScalingReplicaSet        rollout/app-bluegreen   Scaled up ReplicaSet app-bluegreen-8459c5d5b (revision 1) from 0 to 2
+118s        Normal   RolloutCompleted         rollout/app-bluegreen   Rollout completed update to revision 1 (8459c5d5b): Initial deploy
+115s        Normal   SwitchService            rollout/app-bluegreen   Switched selector for service 'app-bluegreen-active' from '' to '8459c5d5b'
+112s        Normal   RolloutUpdated           rollout/app-bluegreen   Rollout updated to revision 2
+112s        Normal   NewReplicaSetCreated     rollout/app-bluegreen   Created ReplicaSet app-bluegreen-66fc98cff5 (revision 2)
+112s        Normal   SwitchService            rollout/app-bluegreen   Switched selector for service 'app-bluegreen-preview' from '8459c5d5b' to '66fc98cff5'
+112s        Normal   RolloutNotCompleted      rollout/app-bluegreen   Rollout not completed, started update to revision 2 (66fc98cff5)
+112s        Normal   ScalingReplicaSet        rollout/app-bluegreen   Scaled up ReplicaSet app-bluegreen-66fc98cff5 (revision 2) from 0 to 2
+68s         Normal   RolloutCompleted         rollout/app-bluegreen   Rollout completed update to revision 2 (66fc98cff5): Completed blue-green update
+68s         Normal   SwitchService            rollout/app-bluegreen   Switched selector for service 'app-bluegreen-active' from '8459c5d5b' to '66fc98cff5'
+51s         Normal   RolloutNotCompleted      rollout/app-bluegreen   Rollout not completed, started update to revision 3 (594d4876d6)
+51s         Normal   RolloutUpdated           rollout/app-bluegreen   Rollout updated to revision 3
+51s         Normal   NewReplicaSetCreated     rollout/app-bluegreen   Created ReplicaSet app-bluegreen-594d4876d6 (revision 3)
+51s         Normal   SwitchService            rollout/app-bluegreen   Switched selector for service 'app-bluegreen-preview' from '66fc98cff5' to '594d4876d6'
+51s         Normal   ScalingReplicaSet        rollout/app-bluegreen   Scaled up ReplicaSet app-bluegreen-594d4876d6 (revision 3) from 0 to 2
+44s         Normal   RolloutPaused            rollout/app-bluegreen   Rollout is paused (BlueGreenPause)
+42s         Normal   SwitchService            rollout/app-bluegreen   Switched selector for service 'app-bluegreen-active' from '66fc98cff5' to '594d4876d6'
+42s         Normal   RolloutCompleted         rollout/app-bluegreen   Rollout completed update to revision 3 (594d4876d6): Completed blue-green update
+27s         Normal   RolloutUpdated           rollout/app-bluegreen   Rollout updated to revision 4
+27s         Normal   SwitchService            rollout/app-bluegreen   Switched selector for service 'app-bluegreen-preview' from '594d4876d6' to '66fc98cff5'
+
